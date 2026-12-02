@@ -12,12 +12,23 @@ export interface Job {
   groups: JobGroup[];
 }
 export interface SubProject { name: string; status: string; vis?: ProjectVisual; desc: string; details: string[] }
-export type ProjectVisual = 'cursus' | 'platform' | 'diet' | 'dash';
+export type ProjectVisual = 'phones' | 'platform' | 'diet' | 'dash';
+
+/** Real app screens for the phone slideshow: files live in /public/media/<dir>/<key>.png. */
+export interface ProjectMedia {
+  dir: string;
+  screens: [key: string, label: string][];
+  /** Floating labels on the phone; each lights up while its screen is showing. */
+  chips: [text: string, screen: string][];
+  caption?: string;
+  promoLabel: string;
+}
 export interface Project {
   name: string; former?: string; tag: string; status: string; vis: ProjectVisual;
   desc: string; line: string; bullets: string[]; details: string[]; stack: string[];
   flow: [string, string][]; subs?: SubProject[]; layers: LayerKey[]; role: string;
   problem: string; built: string; result: string; facts: [string, string][];
   metric: [string, string]; link?: string; docs?: string; docsLabel?: string;
-  gallery?: [string, string][]; video?: { src: string; poster: string };
+  gallery?: [string, string][]; galleryTitle?: string; galleryNote?: string;
+  video?: { src: string; poster: string }; media?: ProjectMedia;
 }

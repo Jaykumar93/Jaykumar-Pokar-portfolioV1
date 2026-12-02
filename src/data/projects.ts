@@ -6,7 +6,47 @@ export const projects: Project[] = [
     "former": "formerly Stryde",
     "tag": "Personal project, AI marathon coach",
     "status": "Early access",
-    "vis": "cursus",
+    "vis": "phones",
+    "media": {
+      "dir": "cursus",
+      "screens": [
+        [
+          "home",
+          "Home"
+        ],
+        [
+          "plan",
+          "Plan"
+        ],
+        [
+          "run",
+          "Live run"
+        ],
+        [
+          "coach",
+          "Coach"
+        ],
+        [
+          "summary",
+          "Run summary"
+        ]
+      ],
+      "chips": [
+        [
+          "Rules-built plan",
+          "plan"
+        ],
+        [
+          "AI coach",
+          "coach"
+        ],
+        [
+          "Live GPS",
+          "run"
+        ]
+      ],
+      "promoLabel": "Watch the 20-second promo"
+    },
     "desc": "A free, Android-first marathon training app for self-coached runners. Deterministic rules build the plan, and the AI coach only explains it.",
     "bullets": [
       "Rules produce the numbers, AI explains them",
@@ -117,6 +157,195 @@ export const projects: Project[] = [
     "video": {
       "src": "/media/cursus/promo.mp4",
       "poster": "/media/cursus/poster.jpg"
+    }
+  },
+  {
+    "name": "Tide",
+    "tag": "Personal project, expense tracker for Android",
+    "status": "Early release",
+    "vis": "phones",
+    "desc": "A free Android expense tracker that notices your bank SMS and UPI alerts, so you do not have to type payments. It learns your habits, pairs duplicates, and keeps everything on the phone with no server.",
+    "line": "Android expense tracker that notices your payments.",
+    "bullets": [
+      "Reads bank SMS and UPI alerts and pairs duplicates",
+      "Learns categories on the device, no cloud ML",
+      "143 unit tests and 32 logged design decisions"
+    ],
+    "details": [
+      "Built a native Android app in Kotlin and Jetpack Compose (Material 3, Hilt, Room, DataStore, WorkManager). All data lives in a local SQLite database, and there is no server and no ads.",
+      "Designed the capture pipeline: a sender filter, a message classifier that drops OTPs and promos (OTP text is never stored), bank parsers for HDFC, SBI, ICICI, Axis and Kotak with a generic fallback, and a notification parser for GPay, PhonePe and Paytm. Payments it cannot read wait in a Couldn't read list.",
+      "Wrote a deduper that pairs one bank SMS with one UPI-app alert (same reference number, or same amount within 10 minutes) and never collapses two real identical payments. Message fingerprints make inbox rescans safe to repeat.",
+      "Added on-device learning: merchant rules first, then habit matching by weekday, hour and amount, then a naive Bayes fallback. Confidence decides the outcome: sure payments auto-save with Undo, likely ones are pre-selected, unsure ones ask. A weekly job finds recurring bills.",
+      "Stored money as integer paise and built the pace and budget maths behind the water-level gauge on Home, per-category limits with an alert at 80 percent, splitting a payment with others, spreading a big bill across days, and carry-over to the next day.",
+      "Made adding an expense by hand instant from anywhere: a floating button, shake, a Quick Settings tile, app shortcuts and home-screen widgets built with Glance, plus an optional note.",
+      "Handled privacy and ownership: biometric app lock, CSV and JSON export, optional Google sign-in, auto backup into the user's own Google account, and raw SMS text not stored by default.",
+      "Ran it like a real project: a clickable HTML design prototype first, 32 logged decisions with the rejected options, and written build contracts so five parts were built in parallel and compiled together with zero errors on the first full run.",
+      "Tried on a real phone (Motorola Edge 50 Neo, Android 16): the capture card, quick add and Google sign-in worked. The README lists honestly what is still untested."
+    ],
+    "stack": [
+      "Kotlin",
+      "Jetpack Compose",
+      "Material 3",
+      "Hilt",
+      "Room",
+      "DataStore",
+      "WorkManager",
+      "Glance widgets",
+      "BiometricPrompt",
+      "Credential Manager"
+    ],
+    "flow": [
+      [
+        "SMS or UPI alert",
+        "bank sender IDs only"
+      ],
+      [
+        "Classifier and parser",
+        "OTPs dropped, bank parsers first"
+      ],
+      [
+        "Deduper",
+        "pairs one SMS with one alert"
+      ],
+      [
+        "Category guess",
+        "merchant rule, habit, naive Bayes"
+      ],
+      [
+        "Room and capture card",
+        "saved, or tagged in one tap"
+      ]
+    ],
+    "layers": [
+      0,
+      1,
+      2
+    ],
+    "role": "Solo, design to release",
+    "problem": "Expense apps make you type every payment, so people stop using them.",
+    "built": "A native Android app that reads bank SMS and UPI alerts, removes duplicates and learns your categories, all on the phone.",
+    "result": "A v0.3.0 APK you can install, backed by 143 unit tests.",
+    "facts": [
+      [
+        "143",
+        "unit tests"
+      ],
+      [
+        "32",
+        "design decisions logged"
+      ],
+      [
+        "3",
+        "database versions, migrated"
+      ]
+    ],
+    "metric": [
+      "143",
+      "unit tests"
+    ],
+    "link": "https://github.com/Jaykumar93/ExpenseTracker",
+    "docs": "https://github.com/Jaykumar93/ExpenseTracker/blob/main/docs/DECISIONS.md",
+    "docsLabel": "Read the decision log",
+    "gallery": [
+      [
+        "home",
+        "Home"
+      ],
+      [
+        "capture-card",
+        "Capture card"
+      ],
+      [
+        "add-expense",
+        "Add expense"
+      ],
+      [
+        "activity",
+        "Activity"
+      ],
+      [
+        "review-queue",
+        "Review queue"
+      ],
+      [
+        "auto-saved-pill",
+        "Auto-saved"
+      ],
+      [
+        "budgets",
+        "Budgets"
+      ],
+      [
+        "insights",
+        "Insights"
+      ],
+      [
+        "limit-alerts",
+        "Limit alerts"
+      ],
+      [
+        "learned-habits",
+        "Learned habits"
+      ],
+      [
+        "widgets",
+        "Widgets"
+      ],
+      [
+        "tile-and-shortcuts",
+        "Tile and shortcuts"
+      ]
+    ],
+    "galleryTitle": "Screens from the design prototype",
+    "galleryNote": "Sample payments, no real data. The app follows this design closely.",
+    "video": {
+      "src": "/media/tide/promo.mp4",
+      "poster": "/media/tide/poster.jpg"
+    },
+    "media": {
+      "dir": "tide",
+      "screens": [
+        [
+          "home",
+          "Home"
+        ],
+        [
+          "capture-card",
+          "Capture card"
+        ],
+        [
+          "auto-saved-pill",
+          "Auto-saved"
+        ],
+        [
+          "budgets",
+          "Budgets"
+        ],
+        [
+          "insights",
+          "Insights"
+        ],
+        [
+          "widgets",
+          "Widgets"
+        ]
+      ],
+      "chips": [
+        [
+          "Notices payments",
+          "capture-card"
+        ],
+        [
+          "Learns habits",
+          "auto-saved-pill"
+        ],
+        [
+          "Budget alerts",
+          "budgets"
+        ]
+      ],
+      "caption": "Design prototype, sample data",
+      "promoLabel": "Watch the 20-second promo"
     }
   },
   {
@@ -307,3 +536,6 @@ export const projects: Project[] = [
     "link": "https://github.com/Jaykumar93/DietPlanner"
   }
 ];
+
+/** Index of a project by name, so other sections can link to it without hard-coding positions. */
+export const projectIndex = (name: string): number => projects.findIndex((p) => p.name === name);

@@ -8,7 +8,8 @@ export const skills: SkillGroup[] = [
       "C#",
       "JavaScript",
       "TypeScript",
-      "Python"
+      "Python",
+      "Kotlin"
     ]
   },
   {
@@ -36,6 +37,7 @@ export const skills: SkillGroup[] = [
       "React",
       "Next.js",
       "React Native",
+      "Jetpack Compose",
       "HTML5",
       "CSS3",
       "Tailwind CSS",
@@ -54,7 +56,8 @@ export const skills: SkillGroup[] = [
       "Oracle SQL",
       "MongoDB",
       "MySQL",
-      "pgvector"
+      "pgvector",
+      "Room (SQLite)"
     ]
   },
   {

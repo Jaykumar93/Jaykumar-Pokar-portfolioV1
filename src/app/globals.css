@@ -660,3 +660,5 @@ html::-webkit-scrollbar-track{background:var(--bg)}
 *::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--text) 32%,transparent);border-radius:8px;border:2px solid transparent;background-clip:content-box}
 *::-webkit-scrollbar-thumb:hover{background:color-mix(in srgb,var(--text) 52%,transparent);background-clip:content-box}
 *::-webkit-scrollbar-corner{background:transparent}
+
+.gal-note{margin:-6px 0 14px;color:var(--text-3);font-size:.85rem;max-width:62ch}

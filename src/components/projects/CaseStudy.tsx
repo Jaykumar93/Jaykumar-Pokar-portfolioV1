@@ -198,22 +198,24 @@ export function CaseStudy({ index, open, origin, onClose, onNavigate }: CaseStud
             <ProjectVisual
               key={`hero-${i}`}
               kind={p.vis}
+              project={p}
               play={play}
               onPlayVideo={p.video ? () => setVideoHost("hero") : undefined}
             />
-            {videoHost === "hero" && <VideoLayer onClose={() => setVideoHost(null)} />}
+            {videoHost === "hero" && p.video && <VideoLayer video={p.video} title={p.name} onClose={() => setVideoHost(null)} />}
           </div>
         </div>
 
         {p.gallery && (
           <div className="cblock">
-            <h4>Screens from the app</h4>
+            <h4>{p.galleryTitle ?? "Screens from the app"}</h4>
+            {p.galleryNote && <p className="gal-note">{p.galleryNote}</p>}
             <div className="gal">
               {p.gallery.map(([key, label], k) => (
                 <figure key={key} style={{ "--k": k } as CSSVars}>
                   <img
-                    src={`/media/cursus/${key}.png`}
-                    alt={`Cursus ${label} screen`}
+                    src={`/media/${p.media?.dir}/${key}.png`}
+                    alt={`${p.name} ${label} screen`}
                     loading="lazy"
                     width={600}
                     height={1240}
@@ -229,11 +231,11 @@ export function CaseStudy({ index, open, origin, onClose, onNavigate }: CaseStud
           <div className="cblock">
             <h4>Promo</h4>
             <div className="vblock">
-              <img src={p.video.poster} alt="Cursus promo poster: Finish the plan healthy" loading="lazy" />
+              <img src={p.video.poster} alt={`${p.name} promo video poster`} loading="lazy" />
               <button type="button" className="playbtn" onClick={() => setVideoHost("promo")}>
                 &#9654; Play, 20 seconds
               </button>
-              {videoHost === "promo" && <VideoLayer onClose={() => setVideoHost(null)} />}
+              {videoHost === "promo" && <VideoLayer video={p.video} title={p.name} onClose={() => setVideoHost(null)} />}
             </div>
           </div>
         )}

@@ -1,25 +1,16 @@
 "use client";
 
-/* Project visuals ported from the approved mockup. Cursus uses real app screenshots
+/* Project visuals ported from the approved mockup. Phone visuals use real app screenshots
    (plain <img>, intentionally not next/image: fixed-size static PNGs under /public/media). */
 /* eslint-disable @next/next/no-img-element */
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { projects } from "@/data/projects";
-import type { ProjectVisual as ProjectVisualKind } from "@/data/types";
+import type { Project, ProjectVisual as ProjectVisualKind } from "@/data/types";
 import { useInView } from "@/hooks/useInView";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 /** CSSProperties that also accepts custom properties such as `--i` or `--c`. */
 export type CSSVars = CSSProperties & Record<`--${string}`, string | number>;
-
-const SHOTS: { key: string; label: string }[] = [
-  { key: "home", label: "Home" },
-  { key: "plan", label: "Plan" },
-  { key: "run", label: "Live run" },
-  { key: "coach", label: "Coach" },
-  { key: "summary", label: "Run summary" },
-];
 
 const LEADERBOARD: [string, number][] = [
   ["Rep A", 92],
@@ -159,82 +150,86 @@ function Platform({ play }: { play: boolean }) {
   );
 }
 
-function CursusSlideshow({ play, onPlayVideo }: { play: boolean; onPlayVideo?: () => void }) {
+function PhoneShow({ play, project, onPlayVideo }: { play: boolean; project: Project; onPlayVideo?: () => void }) {
+  const media = project.media;
   const rootRef = useRef<HTMLDivElement>(null);
   const inView = useInView(rootRef, { threshold: 0.2 });
   const reduced = useReducedMotion();
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
+  const count = media?.screens.length ?? 0;
 
   // Advance every 3s while the visual is playing (row open), on screen, and motion is allowed.
   useEffect(() => {
-    if (!play || !inView || reduced || paused) return;
-    const t = setInterval(() => setI((n) => (n + 1) % SHOTS.length), 3000);
+    if (!play || !inView || reduced || paused || count < 2) return;
+    const t = setInterval(() => setI((n) => (n + 1) % count), 3000);
     return () => clearInterval(t);
-  }, [play, inView, reduced, paused]);
+  }, [play, inView, reduced, paused, count]);
 
-  const active = SHOTS[i].key;
+  if (!media) return null;
+  const active = media.screens[i][0];
 
   return (
-    <div
-      ref={rootRef}
-      className={`vis ss${play ? " play" : ""}`}
-      onPointerEnter={() => setPaused(true)}
-      onPointerLeave={() => setPaused(false)}
-      onFocus={() => setPaused(true)}
-      onBlur={() => setPaused(false)}
-    >
-      <div className="ss-wrap">
-        <div className="ss-phone">
-          {SHOTS.map((s, k) => (
-            <img
-              key={s.key}
-              className={k === i ? "on" : undefined}
-              src={`/media/cursus/${s.key}.png`}
-              alt={`Cursus ${s.label} screen`}
-              width={600}
-              height={1240}
-            />
+    <>
+      <div
+        ref={rootRef}
+        className={`vis ss${play ? " play" : ""}`}
+        onPointerEnter={() => setPaused(true)}
+        onPointerLeave={() => setPaused(false)}
+        onFocus={() => setPaused(true)}
+        onBlur={() => setPaused(false)}
+      >
+        <div className="ss-wrap">
+          <div className="ss-phone">
+            {media.screens.map(([key, label], k) => (
+              <img
+                key={key}
+                className={k === i ? "on" : undefined}
+                src={`/media/${media.dir}/${key}.png`}
+                alt={`${project.name} ${label} screen`}
+                width={600}
+                height={1240}
+              />
+            ))}
+          </div>
+          {media.chips.map(([text, screen], k) => (
+            <span key={text} className={`ss-chip c${k + 1}${active === screen ? " hot" : ""}`}>
+              {text}
+            </span>
           ))}
         </div>
-        <span className={`ss-chip c1${active === "plan" ? " hot" : ""}`}>Rules-built plan</span>
-        <span className={`ss-chip c2${active === "coach" ? " hot" : ""}`}>AI coach</span>
-        <span className={`ss-chip c3${active === "run" ? " hot" : ""}`}>Live GPS</span>
+        <div className="ss-dots">
+          {media.screens.map(([key, label], k) => (
+            // Styled via [aria-selected] in globals.css (kept from the mockup).
+            // eslint-disable-next-line jsx-a11y/role-supports-aria-props
+            <button key={key} type="button" aria-label={`Show ${label} screen`} aria-selected={k === i} onClick={() => setI(k)} />
+          ))}
+        </div>
+        {onPlayVideo && (
+          <button type="button" className="playbtn" onClick={onPlayVideo}>
+            &#9654; {media.promoLabel}
+          </button>
+        )}
       </div>
-      <div className="ss-dots">
-        {SHOTS.map((s, k) => (
-          // Styled via [aria-selected] in globals.css (kept from the mockup).
-          // eslint-disable-next-line jsx-a11y/role-supports-aria-props
-          <button
-            key={s.key}
-            type="button"
-            aria-label={`Show ${s.label} screen`}
-            aria-selected={k === i}
-            onClick={() => setI(k)}
-          />
-        ))}
-      </div>
-      {onPlayVideo && (
-        <button type="button" className="playbtn" onClick={onPlayVideo}>
-          &#9654; Watch the 20-second promo
-        </button>
-      )}
-    </div>
+      {media.caption && <span className="vcap">{media.caption}</span>}
+    </>
   );
 }
 
 /**
- * One of the four project visuals. `play` restarts the entrance animations (class `play`)
- * and runs the Cursus slideshow. `onPlayVideo` shows the promo button on the Cursus visual;
- * the host (positioned container) is expected to render a <VideoLayer> when it fires.
+ * One of the project visuals. `play` restarts the entrance animations (class `play`) and runs the phone slideshow.
+ * `onPlayVideo` shows the promo button on the phone visual; the host (positioned container) is expected to render a
+ * <VideoLayer> when it fires.
  */
 export function ProjectVisual({
   kind,
   play,
+  project,
   onPlayVideo,
 }: {
   kind: ProjectVisualKind;
   play: boolean;
+  project?: Project;
   onPlayVideo?: () => void;
 }) {
   switch (kind) {
@@ -244,22 +239,19 @@ export function ProjectVisual({
       return <Diet play={play} />;
     case "platform":
       return <Platform play={play} />;
-    case "cursus":
-      return <CursusSlideshow play={play} onPlayVideo={onPlayVideo} />;
+    case "phones":
+      return project ? <PhoneShow play={play} project={project} onPlayVideo={onPlayVideo} /> : null;
   }
 }
 
 /** Promo video overlay. Fills its nearest positioned ancestor (.pv, .vis-wrap or .vblock). */
-export function VideoLayer({ onClose }: { onClose: () => void }) {
-  const video = projects.find((p) => p.video)?.video;
+export function VideoLayer({ video, title, onClose }: { video: { src: string; poster: string }; title: string; onClose: () => void }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     closeRef.current?.focus();
   }, []);
-
-  if (!video) return null;
 
   const close = () => {
     videoRef.current?.pause();
@@ -270,7 +262,7 @@ export function VideoLayer({ onClose }: { onClose: () => void }) {
     <div
       className="vidlayer"
       role="group"
-      aria-label="Cursus promo video"
+      aria-label={`${title} promo video`}
       onKeyDown={(e) => {
         if (e.key === "Escape") {
           // Close just the video, not the case study underneath.

@@ -40,20 +40,26 @@ export function Loader() {
     if (!loaded) window.addEventListener("load", onLoad, { once: true });
 
     const finish = () => {
+      if (finished) return;
       finished = true;
+      cancelAnimationFrame(raf);
       setPct(100);
       document.documentElement.removeAttribute("data-loading");
       setPhase("hide");
       exitTimer = setTimeout(() => setPhase("gone"), reduced ? 0 : EXIT_MS);
     };
 
+    // Progress is driven by elapsed time, not by frame count, so a slow or throttled device cannot stretch it.
+    let last = t0;
     const tick = (now: number) => {
+      const dt = Math.min(now - last, 250);
+      last = now;
       const elapsed = now - t0;
       // 12% to start, then real signals add the rest. Never faster than the minimum display time.
       const signal = 12 + (fontsReady ? 38 : 0) + (loaded ? 50 : 0);
       const pace = minMs === 0 ? 100 : (elapsed / minMs) * 100;
       const goal = elapsed >= MAX_MS ? 100 : Math.min(signal, pace, 100);
-      shown += Math.max(0.6, (goal - shown) * 0.14);
+      shown += Math.max(dt * 0.04, (goal - shown) * (1 - Math.exp(-dt / 140)));
       if (shown > goal) shown = goal;
       setPct(Math.round(shown));
       if (shown >= 99.5 && goal >= 100) {
@@ -63,9 +69,12 @@ export function Loader() {
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
+    // Timers still run when animation frames are throttled, so this guarantees the loader leaves.
+    const hardStop = setTimeout(finish, MAX_MS + 400);
 
     return () => {
       cancelAnimationFrame(raf);
+      clearTimeout(hardStop);
       if (exitTimer) clearTimeout(exitTimer);
       window.removeEventListener("load", onLoad);
       if (!finished) document.documentElement.removeAttribute("data-loading");

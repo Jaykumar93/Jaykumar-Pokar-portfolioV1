@@ -95,10 +95,11 @@ export function Projects() {
                     <div className="pv">
                       <ProjectVisual
                         kind={p.vis}
+                        project={p}
                         play={open}
                         onPlayVideo={p.video ? () => setVideoRow(i) : undefined}
                       />
-                      {open && videoRow === i && <VideoLayer onClose={() => setVideoRow(null)} />}
+                      {open && videoRow === i && p.video && <VideoLayer video={p.video} title={p.name} onClose={() => setVideoRow(null)} />}
                     </div>
                     <div className="pbody">
                       <p className="lede">{p.desc}</p>
